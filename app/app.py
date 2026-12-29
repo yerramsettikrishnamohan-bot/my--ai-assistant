@@ -3,7 +3,7 @@ import requests
 import streamlit as st
 from google import genai
 
-TEXT_MODEL = "gemini-3.8-flash"           # has a free tier
+TEXT_MODEL = "gemini-3.5-flash-lite"    # fast model
 IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"  # Cloudflare Workers AI
 
 st.title("My AI Assistant")
@@ -13,7 +13,7 @@ if st.button("New chat") or "messages" not in st.session_state:
     st.session_state.messages = []
 
 MODES = {
-    "General": "You are a helpful assistant.",
+    "General": "You are a helpful assistant. Keep answers short unless asked for detail.",
     "Ideas": "You are a creative brainstormer. Give fresh, practical ideas.",
     "Study helper": "Explain in simple steps with an example.",
     "Code helper": "Help with code and explain it for a beginner.",
@@ -51,11 +51,11 @@ if prompt:
                 history = [
                     {"role": "model" if m["role"] == "assistant" else "user",
                      "parts": [{"text": m["text"]}]}
-                    for m in st.session_state.messages if "text" in m
+                    for m in st.session_state.messages[-10:] if "text" in m
                 ]
                 history.append({"role": "user", "parts": [{"text": prompt}]})
                 box = st.empty()
-                for model in [TEXT_MODEL, "gemini-3.5-flash-lite"]:
+                for model in [TEXT_MODEL, "gemini-3.8-flash"]:
                     try:
                         stream = client.models.generate_content_stream(
                             model=model, contents=history,
